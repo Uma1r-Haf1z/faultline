@@ -170,6 +170,48 @@ class InvertibleCyberPhysicalSCM:
         Phi = _hinge_basis(parent_matrix, mech.knots, mech.scales)
         return Phi @ mech.weights + mech.intercept
 
+    def estimate_missing(
+        self, supplied: dict[str, list[float]], nominal: dict[str, list[float]]
+    ) -> dict[str, list[float]]:
+        """
+        Completes a partial recording. A missing signal follows the signals it depends on, so a fault
+        that was recorded carries through to it. Assuming it stayed normal instead would contradict
+        the recording and make the missing signal itself look faulty.
+        """
+        full: dict[str, np.ndarray] = {}
+        for nid in self.topo_order:
+            mech = self.mechanisms[nid]
+            if nid in supplied:
+                full[nid] = np.asarray(supplied[nid], dtype=float)
+            elif not mech.parents:
+                full[nid] = np.asarray(nominal[nid], dtype=float)
+            else:
+                columns = [
+                    np.concatenate([full[p][:1], full[p][:-1]]) if lag >= 1 else full[p]
+                    for p, lag in zip(mech.parents, mech.parent_lags)
+                ]
+                estimate = self._predict_node_batch(mech, np.column_stack(columns))
+                full[nid] = np.clip(estimate, *self.calibrated_range(nid))
+        return {nid: full[nid].tolist() for nid in NODE_ORDER}
+
+    def calibrated_range(self, nid: str) -> tuple[float, float]:
+        """The lowest and highest values the model learned from. Beyond them its predictions are guesses."""
+        if self._calibration_arrays is None:
+            raise ValueError("Fit the model first.")
+        seen = self._calibration_arrays[nid]
+        return float(np.min(seen)), float(np.max(seen))
+
+    def beyond_calibration(self, series: dict[str, list[float]]) -> list[str]:
+        """Signals whose recent readings leave the calibrated range by more than a tenth of its width."""
+        outside = []
+        for nid, values in series.items():
+            low, high = self.calibrated_range(nid)
+            margin = 0.1 * (high - low)
+            recent = float(np.mean(values[-16:]))
+            if not low - margin <= recent <= high + margin:
+                outside.append(nid)
+        return outside
+
     def _raw_residuals(
         self, series: dict[str, np.ndarray]
     ) -> tuple[dict[str, float], dict[str, float]]:

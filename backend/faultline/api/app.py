@@ -9,11 +9,12 @@ from typing import Any, AsyncIterator
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from faultline.agents.llm_router import LLM_ROUTER
 from faultline.config import ASSETS_DIR, SETTINGS
+from faultline.core.csv_import import parse_telemetry_csv, template_csv
 from faultline.core.knowledge_store import KNOWLEDGE_STORE
 from faultline.core.security_gate import SECURITY_GATE
 from faultline.core.topology import get_cluster_topology
@@ -26,6 +27,7 @@ from faultline.execution.workflow_runner import WORKFLOW_RUNNER
 from faultline.models.schemas import (
     ApprovePlanRequest,
     CounterfactualSimRequest,
+    CsvImportRequest,
     CustomIngestRequest,
     ExecutePlanRequest,
     FirewallTestRequest,
@@ -163,6 +165,41 @@ async def ingest_custom_incident(
         return await INCIDENT_SERVICE.ingest_custom_incident(req, actor_role=role, use_live_llm=True)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/v1/telemetry/template.csv")
+def get_csv_template(_: RoleType = Depends(require_role("viewer"))) -> Response:
+    return Response(
+        template_csv(),
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="faultline-template.csv"'},
+    )
+
+
+@app.post("/api/v1/incidents/import-csv")
+async def import_csv(
+    req: CsvImportRequest,
+    role: RoleType = Depends(require_role("operator")),
+) -> dict[str, Any]:
+    try:
+        parsed = parse_telemetry_csv(req.csv_text)
+        incident = await INCIDENT_SERVICE.ingest_custom_incident(
+            CustomIngestRequest(
+                title=req.title,
+                severity=req.severity,
+                telemetry_series=parsed["series"],
+                timestamps=parsed["timestamps"],
+            ),
+            actor_role=role,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {
+        "incident": incident,
+        "ignored_columns": parsed["ignored_columns"],
+        "estimated": parsed["estimated"],
+        "beyond_calibration": INCIDENT_SERVICE.fitted_scm().beyond_calibration(parsed["series"]),
+    }
 
 
 @app.post("/api/v1/incidents/{incident_id}/counterfactual")

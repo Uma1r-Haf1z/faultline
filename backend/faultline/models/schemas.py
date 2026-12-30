@@ -282,6 +282,7 @@ class CustomIngestRequest(BaseModel):
     title: str = Field(min_length=4, max_length=160)
     severity: SeverityType = "high"
     telemetry_series: dict[str, list[float]]
+    timestamps: list[str] | None = None
     trace_spans: list[TraceSpanRecord] = Field(default_factory=list)
     thermal_active: bool = False
     valve_fault_active: bool = False
@@ -298,6 +299,12 @@ class CustomIngestRequest(BaseModel):
                 if not math.isfinite(x):
                     raise ValueError(f"Non-finite float detected in node '{k}'.")
         return val
+
+
+class CsvImportRequest(BaseModel):
+    title: str = Field(min_length=4, max_length=160)
+    severity: SeverityType = "high"
+    csv_text: str = Field(max_length=2_000_000)
 
 
 class CounterfactualSimRequest(BaseModel):

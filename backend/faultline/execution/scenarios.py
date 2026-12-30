@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import threading
 import uuid
 from collections import OrderedDict
@@ -225,6 +226,11 @@ class IncidentOrchestrationService:
             while len(self._scm_cache) > self._max_scm_cache:
                 self._scm_cache.popitem(last=False)
 
+    def fitted_scm(self) -> InvertibleCyberPhysicalSCM:
+        scm = InvertibleCyberPhysicalSCM()
+        scm.fit(self.get_calibration_data())
+        return scm
+
     def _get_scm(self, detail: IncidentDetail) -> InvertibleCyberPhysicalSCM:
         with self._cache_lock:
             cached = self._scm_cache.get(detail.incident_id)
@@ -232,8 +238,7 @@ class IncidentOrchestrationService:
                 self._scm_cache.move_to_end(detail.incident_id)
                 return cached
 
-        scm = InvertibleCyberPhysicalSCM()
-        scm.fit(self.get_calibration_data())
+        scm = self.fitted_scm()
         scm.last_visual_boosts = extract_visual_boosts(detail.visual_inspections)
         self._put_scm(detail.incident_id, scm)
         return scm
@@ -298,17 +303,17 @@ class IncidentOrchestrationService:
         actor_role: RoleType = "operator",
         use_live_llm: bool = True,
     ) -> IncidentDetail:
-        # Fill any omitted nodes with nominal baseline trajectories so full 14-node DAG runs cleanly
+        # Signals left out of the upload are estimated from the ones they depend on.
         first_len = len(next(iter(req.telemetry_series.values())))
         nominal_sim = simulate_cyber_physical_series(n_steps=first_len, seed=99)
-        merged_series: dict[str, list[float]] = {}
-        for nid in NODE_ORDER:
-            if nid in req.telemetry_series:
-                if len(req.telemetry_series[nid]) != first_len:
-                    raise ValueError("All supplied telemetry_series arrays must have equal length.")
-                merged_series[nid] = req.telemetry_series[nid]
-            else:
-                merged_series[nid] = nominal_sim["series"][nid]
+        supplied = {nid: req.telemetry_series[nid] for nid in NODE_ORDER if nid in req.telemetry_series}
+        if any(len(values) != first_len for values in supplied.values()):
+            raise ValueError("All supplied telemetry_series arrays must have equal length.")
+        scm = await asyncio.to_thread(self.fitted_scm)
+        merged_series = scm.estimate_missing(supplied, nominal_sim["series"])
+
+        if req.timestamps is not None and len(req.timestamps) != first_len:
+            raise ValueError("timestamps must be as long as the telemetry series.")
 
         clean_title, _ = SECURITY_GATE.scan_and_sanitize_text(req.title)
         return await self._execute_investigation_pipeline(
@@ -316,7 +321,7 @@ class IncidentOrchestrationService:
             title=clean_title,
             severity=req.severity,
             series=merged_series,
-            timestamps=nominal_sim["timestamps"],
+            timestamps=req.timestamps or nominal_sim["timestamps"],
             traces=req.trace_spans,
             thermal_active=req.thermal_active,
             valve_fault_active=req.valve_fault_active,
