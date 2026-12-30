@@ -5,9 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 import pytest
 
-from parallax.db.database import DB
-from parallax.evaluation.benchmark import run_comparative_benchmark
-from parallax.mcp_server.server import (
+from faultline.db.database import DB
+from faultline.evaluation.benchmark import run_comparative_benchmark
+from faultline.mcp_server.server import (
     get_topology_summary,
     mcp_server,
     run_causal_diagnosis,
@@ -45,18 +45,18 @@ async def test_mcp_server_tools_and_diagnosis(tmp_path: Path, monkeypatch) -> No
     assert ver["valid"] is True
 
 
-def test_empirical_benchmark_parallax_outperforms_baselines() -> None:
+def test_empirical_benchmark_faultline_outperforms_baselines() -> None:
     res = run_comparative_benchmark()
     assert res["total_cases"] == 12
     by_id = {m["method_id"]: m for m in res["methods"]}
 
-    parallax = by_id["parallax_full"]
+    faultline = by_id["faultline_full"]
     corr = by_id["naive_correlation"]
     sym = by_id["symptom_log_baseline"]
     tab = by_id["tabular_scm_only"]
 
-    assert parallax["top1_accuracy_pct"] > corr["top1_accuracy_pct"]
-    assert parallax["top1_accuracy_pct"] > sym["top1_accuracy_pct"]
-    assert parallax["compound_top2_recall_pct"] >= tab["compound_top2_recall_pct"]
-    assert parallax["prompt_injection_block_rate_pct"] == 100.0
-    assert parallax["symptom_trap_false_rate_pct"] == 0.0
+    assert faultline["top1_accuracy_pct"] > corr["top1_accuracy_pct"]
+    assert faultline["top1_accuracy_pct"] > sym["top1_accuracy_pct"]
+    assert faultline["compound_top2_recall_pct"] >= tab["compound_top2_recall_pct"]
+    assert faultline["prompt_injection_block_rate_pct"] == 100.0
+    assert faultline["symptom_trap_false_rate_pct"] == 0.0

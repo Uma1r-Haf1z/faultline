@@ -12,13 +12,13 @@ import {
   TrendingDown,
   XCircle,
 } from 'lucide-react';
-import { ParallaxAPI } from '../api/client';
+import { FaultlineAPI } from '../api/client';
 import type {
   ClusterTopology,
   IncidentDetail,
   RoleType,
   TrajectoryBand,
-} from '../types/parallax';
+} from '../types/faultline';
 
 interface Props {
   topology: ClusterTopology;
@@ -165,7 +165,7 @@ export const CounterfactualTwinView: React.FC<Props> = ({
     setSimBusy(true);
     setActionError(null);
     try {
-      const res = await ParallaxAPI.simulateCounterfactual(incident.incident_id, payload, role, 24);
+      const res = await FaultlineAPI.simulateCounterfactual(incident.incident_id, payload, role, 24);
       setCustomSim(res);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : String(err));
@@ -177,7 +177,7 @@ export const CounterfactualTwinView: React.FC<Props> = ({
   const handleIssueApproval = async (planId: string) => {
     setActionError(null);
     try {
-      const res = await ParallaxAPI.approvePlan(
+      const res = await FaultlineAPI.approvePlan(
         incident.incident_id,
         planId,
         'Commander verified 24-step counterfactual trajectories & safety envelope.',
@@ -194,7 +194,7 @@ export const CounterfactualTwinView: React.FC<Props> = ({
     setActionError(null);
     const tok = approvalTokens[planId] || null;
     try {
-      await ParallaxAPI.executePlan(
+      await FaultlineAPI.executePlan(
         incident.incident_id,
         {
           plan_id: planId,

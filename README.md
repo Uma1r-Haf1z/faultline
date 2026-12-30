@@ -1,10 +1,10 @@
-# PARALLAX v2.0
+# Faultline v2.0
 
 > **Neuro-Symbolic Multimodal Causal Digital Twin & Counterfactual Resilience Engine**
 
-PARALLAX v2.0 is an autonomous cyber-physical diagnostics, observational causal structure discovery, and counterfactual self-healing platform engineered with an **Architectural Obsidian & Warm Titanium** luxury telemetry workstation.
+Faultline v2.0 is an autonomous cyber-physical diagnostics, observational causal structure discovery, and counterfactual self-healing platform engineered with an **Architectural Obsidian & Warm Titanium** luxury telemetry workstation.
 
-## What's New in PARALLAX v2.0
+## What's New in Faultline v2.0
 
 - **Observational Causal Structure Discovery Auditor (`CausalStructureAuditor`)**: Regularized inverse-covariance partial-correlation skeleton pruning + lagged Granger directionality verifying prior DAG edges (`Precision / Recall / Structural F1` + `14×6` Granger lead-lag precedence matrix).
 - **24-Step Monte Carlo Pearl `do(X := x)` Recovery Trajectories**: Exponential actuator ramp dynamics across 64 Monte Carlo worlds generating continuous `[ci05, ci95]` confidence-ribbon recovery forecasts.
@@ -18,7 +18,7 @@ PARALLAX v2.0 is an autonomous cyber-physical diagnostics, observational causal 
   5. `Counterfactual Twin` — 24-step recovery forecast with 95% CI ribbon, Risk vs. SLA Pareto Frontier plot, graph-surgical `do()` pin controls & self-healing executor
   6. `Governance & Bench` — Visual horizontal SHA-256 hash-chain block explorer, live Unicode NFKC firewall tester & 12-case empirical benchmark studio
 
-Instead of relying on single-LLM log chatbots that confuse downstream symptoms with upstream causes, PARALLAX fuses **four distinct modalities**—multivariate telemetry, OpenTelemetry traces, FLIR infrared & optical hardware computer vision, and hybrid BM25+vector engineering SOPs—through an **Invertible Structural Causal Model (SCM)**, an **8-Agent Neuro-Symbolic Council** (running live on local GPU via Ollama `llama3.2:3b` with deterministic symbolic fallback), **Pearl `do(X := x)` Counterfactual Simulation**, and a **Zero-Trust Transactional Self-Healing Runner**.
+Instead of relying on single-LLM log chatbots that confuse downstream symptoms with upstream causes, Faultline fuses **four distinct modalities**—multivariate telemetry, OpenTelemetry traces, FLIR infrared & optical hardware computer vision, and hybrid BM25+vector engineering SOPs—through an **Invertible Structural Causal Model (SCM)**, an **8-Agent Neuro-Symbolic Council** (running live on local GPU via Ollama `llama3.2:3b` with deterministic symbolic fallback), **Pearl `do(X := x)` Counterfactual Simulation**, and a **Zero-Trust Transactional Self-Healing Runner**.
 
 ---
 
@@ -45,7 +45,7 @@ uv run pytest -v
 ```powershell
 # Terminal 1 — FastAPI + SSE + Static Inspection Assets (Port 8765)
 cd backend
-uv run uvicorn parallax.api.app:app --host 127.0.0.1 --port 8765
+uv run uvicorn faultline.api.app:app --host 127.0.0.1 --port 8765
 
 # Terminal 2 — React 19 + TypeScript + Tailwind v4 Workbench (Port 5173)
 cd frontend

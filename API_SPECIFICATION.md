@@ -1,8 +1,8 @@
-# PARALLAX — API, Event Stream & MCP Specification
+# Faultline — API, Event Stream & MCP Specification
 
 ## 1. REST API Endpoints (`http://127.0.0.1:8765/api/v1`)
 
-All endpoints enforce least-privilege Role-Based Access Control (`X-Parallax-Role`, defaulting to `viewer` when omitted; optional cryptographic bearer verification via `X-Parallax-Token` when `PARALLAX_REQUIRE_AUTH_TOKENS=1`) and bounded LRU token-bucket rate limiting (`180 req/min` per client & route template), appending cryptographic receipts to the SHA-256 `audit_ledger`.
+All endpoints enforce least-privilege Role-Based Access Control (`X-Faultline-Role`, defaulting to `viewer` when omitted; optional cryptographic bearer verification via `X-Faultline-Token` when `FAULTLINE_REQUIRE_AUTH_TOKENS=1`) and bounded LRU token-bucket rate limiting (`180 req/min` per client & route template), appending cryptographic receipts to the SHA-256 `audit_ledger`.
 
 | Method | Path | Minimum Role | Description |
 | :--- | :--- | :--- | :--- |
@@ -18,13 +18,13 @@ All endpoints enforce least-privilege Role-Based Access Control (`X-Parallax-Rol
 | `POST` | `/api/v1/incidents/{incident_id}/execute` | `operator` | Executes a selected remediation plan (`plan_id`, optional `simulate_actuator_failure`, `approval_token` for Tier-3 actions) |
 | `GET` | `/api/v1/knowledge/search` | `viewer` | Thread-safe Hybrid BM25 (SQLite FTS5) + Dense SVD semantic search (`?q=...&top_k=4`) |
 | `GET` | `/api/v1/security/audit` | `viewer` | Returns SHA-256 hash-chained audit ledger entries and full Genesis-to-Head chain verification |
-| `POST` | `/api/v1/benchmarks/run` | `operator` | Executes the 12-case empirical multi-baseline evaluation suite (`Correlation` vs `Symptom-Log` vs `Tabular-SCM` vs `PARALLAX`) |
-| `GET` | `/api/v1/events/recent` | `viewer` | Returns recent buffered `ParallaxStreamEvent` entries |
+| `POST` | `/api/v1/benchmarks/run` | `operator` | Executes the 12-case empirical multi-baseline evaluation suite (`Correlation` vs `Symptom-Log` vs `Tabular-SCM` vs `Faultline`) |
+| `GET` | `/api/v1/events/recent` | `viewer` | Returns recent buffered `FaultlineStreamEvent` entries |
 | `GET` | `/api/v1/events/stream` | `viewer` | Bounded, rate-limited Server-Sent Events (`text/event-stream`) streaming live diagnostic and recovery telemetry |
 
 ---
 
-## 2. Real-Time Event Schema (`ParallaxStreamEvent`)
+## 2. Real-Time Event Schema (`FaultlineStreamEvent`)
 
 ```json
 {
@@ -46,9 +46,9 @@ All endpoints enforce least-privilege Role-Based Access Control (`X-Parallax-Rol
 
 ## 3. Model Context Protocol (`MCPServer` v2.3) Tools & Resources
 
-Server entry point: `uv run python -m parallax.mcp_server.server`
+Server entry point: `uv run python -m faultline.mcp_server.server`
 
-- **Resource `parallax://topology/cluster-titan-west`**: Full 14-node Cyber-Physical DAG JSON specification.
+- **Resource `faultline://topology/cluster-titan-west`**: Full 14-node Cyber-Physical DAG JSON specification.
 - **Tool `get_topology_summary()`**: Lists all 14 cyber-physical DAG nodes, layers, safety bounds, and causal edges.
 - **Tool `run_causal_diagnosis(scenario_key: str, inject_prompt_attack: bool = False)`**: Executes full multimodal neuro-symbolic investigation and returns Shapley attributions, co-roots, contradictions, security alerts, and top counterfactual plan.
 - **Tool `simulate_counterfactual_do(incident_id: str, interventions_json: str)`**: Validates and runs Pearl `do(X := x)` intervention on an investigated incident's fitted Digital Twin.

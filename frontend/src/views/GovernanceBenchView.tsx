@@ -8,12 +8,12 @@ import {
   ShieldCheck,
   XCircle,
 } from 'lucide-react';
-import { ParallaxAPI } from '../api/client';
+import { FaultlineAPI } from '../api/client';
 import type {
   AuditLedgerResponse,
   BenchmarkResponse,
   RoleType,
-} from '../types/parallax';
+} from '../types/faultline';
 
 interface Props {
   role: RoleType;
@@ -47,7 +47,7 @@ export const GovernanceBenchView: React.FC<Props> = ({
 
   const loadAudit = async () => {
     try {
-      const res = await ParallaxAPI.getAuditLedger(role);
+      const res = await FaultlineAPI.getAuditLedger(role);
       setAudit(res);
       if (res.entries.length > 0 && selectedSeq === null) {
         setSelectedSeq(res.entries[0].seq);
@@ -64,7 +64,7 @@ export const GovernanceBenchView: React.FC<Props> = ({
   const runFirewallTest = async (text = fwInput) => {
     setFwBusy(true);
     try {
-      const res = await ParallaxAPI.testFirewall(text, role);
+      const res = await FaultlineAPI.testFirewall(text, role);
       setFwResult(res);
     } finally {
       setFwBusy(false);
@@ -257,7 +257,7 @@ export const GovernanceBenchView: React.FC<Props> = ({
           {!benchmarkData ? (
             <div className="surface-inset rounded-lg p-10 text-center space-y-2">
               <p className="text-xs text-[#D4D4D8]">
-                Compare Naive Correlation, Symptom-Log Heuristics, Tabular-Only SCM, and PARALLAX head-to-head across single-root, compound, prompt-injected, and sensor-frozen cascades.
+                Compare Naive Correlation, Symptom-Log Heuristics, Tabular-Only SCM, and Faultline head-to-head across single-root, compound, prompt-injected, and sensor-frozen cascades.
               </p>
               <p className="text-[11px] font-mono text-[#63636E]">
                 Click “Run Live 12-Case Benchmark” to execute live empirical evaluation.
@@ -268,7 +268,7 @@ export const GovernanceBenchView: React.FC<Props> = ({
               {/* Grouped Comparative Metric Bars */}
               <div className="space-y-2.5">
                 {benchmarkData.methods.map((m) => {
-                  const isPar = m.method_id === 'parallax_full';
+                  const isPar = m.method_id === 'faultline_full';
                   return (
                     <div
                       key={m.method_id}
@@ -351,7 +351,7 @@ export const GovernanceBenchView: React.FC<Props> = ({
                       <th className="px-3 py-2">ID</th>
                       <th className="px-3 py-2">Fault Scenario</th>
                       <th className="px-3 py-2">Tabular SCM</th>
-                      <th className="px-3 py-2">PARALLAX Top-2</th>
+                      <th className="px-3 py-2">Faultline Top-2</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/[0.04]">
@@ -361,12 +361,12 @@ export const GovernanceBenchView: React.FC<Props> = ({
                         <td className="px-3 py-1.5 font-sans text-[#D4D4D8]">{c.name}</td>
                         <td className="px-3 py-1.5 text-[#A1A1AA]">{c.tabular_scm_top1}</td>
                         <td className="px-3 py-1.5 text-[#E5D5B7] flex items-center gap-1.5">
-                          {c.parallax_correct ? (
+                          {c.faultline_correct ? (
                             <CheckCircle2 className="w-3.5 h-3.5 text-[#5E9E82] shrink-0" />
                           ) : (
                             <XCircle className="w-3.5 h-3.5 text-[#C79D52] shrink-0" />
                           )}
-                          <span>{c.parallax_top2.join(', ')}</span>
+                          <span>{c.faultline_top2.join(', ')}</span>
                         </td>
                       </tr>
                     ))}

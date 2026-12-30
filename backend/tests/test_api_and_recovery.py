@@ -6,8 +6,8 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from parallax.api.app import app
-from parallax.db.database import DB
+from faultline.api.app import app
+from faultline.db.database import DB
 
 
 def test_api_health_topology_and_rbac(tmp_path: Path, monkeypatch) -> None:
@@ -15,13 +15,13 @@ def test_api_health_topology_and_rbac(tmp_path: Path, monkeypatch) -> None:
     DB._initialized_path = None
 
     with TestClient(app) as client:
-        h = client.get("/api/v1/health", headers={"X-Parallax-Role": "viewer"})
+        h = client.get("/api/v1/health", headers={"X-Faultline-Role": "viewer"})
         assert h.status_code == 200
         body = h.json()
         assert body["status"] == "healthy"
         assert body["audit_chain"]["valid"] is True
 
-        topo = client.get("/api/v1/topology", headers={"X-Parallax-Role": "viewer"})
+        topo = client.get("/api/v1/topology", headers={"X-Faultline-Role": "viewer"})
         assert topo.status_code == 200
         assert len(topo.json()["nodes"]) == 14
 
@@ -29,7 +29,7 @@ def test_api_health_topology_and_rbac(tmp_path: Path, monkeypatch) -> None:
         denied = client.post(
             "/api/v1/incidents/trigger",
             json={"scenario_key": "scenario_1_thermal_cascade"},
-            headers={"X-Parallax-Role": "viewer"},
+            headers={"X-Faultline-Role": "viewer"},
         )
         assert denied.status_code == 403
 
@@ -43,7 +43,7 @@ def test_end_to_end_scenarios_hitl_and_failure_recovery(tmp_path: Path, monkeypa
         r2 = client.post(
             "/api/v1/incidents/trigger",
             json={"scenario_key": "scenario_2_compound_rdma_kv", "inject_prompt_attack": True},
-            headers={"X-Parallax-Role": "operator"},
+            headers={"X-Faultline-Role": "operator"},
         )
         assert r2.status_code == 200
         d2 = r2.json()
@@ -55,7 +55,7 @@ def test_end_to_end_scenarios_hitl_and_failure_recovery(tmp_path: Path, monkeypa
         exec_no_tok = client.post(
             f"/api/v1/incidents/{inc_id}/execute",
             json={"plan_id": "plan_gamma_tier3_region_failover"},
-            headers={"X-Parallax-Role": "operator"},
+            headers={"X-Faultline-Role": "operator"},
         )
         assert exec_no_tok.status_code == 200
         assert exec_no_tok.json()["overall_status"] == "awaiting_approval"
@@ -64,7 +64,7 @@ def test_end_to_end_scenarios_hitl_and_failure_recovery(tmp_path: Path, monkeypa
         bad_approve = client.post(
             f"/api/v1/incidents/{inc_id}/approve",
             json={"plan_id": "plan_gamma_tier3_region_failover"},
-            headers={"X-Parallax-Role": "operator"},
+            headers={"X-Faultline-Role": "operator"},
         )
         assert bad_approve.status_code == 403
 
@@ -72,7 +72,7 @@ def test_end_to_end_scenarios_hitl_and_failure_recovery(tmp_path: Path, monkeypa
         good_approve = client.post(
             f"/api/v1/incidents/{inc_id}/approve",
             json={"plan_id": "plan_gamma_tier3_region_failover"},
-            headers={"X-Parallax-Role": "commander"},
+            headers={"X-Faultline-Role": "commander"},
         )
         assert good_approve.status_code == 200
         tok = good_approve.json()["approval_token"]
@@ -80,7 +80,7 @@ def test_end_to_end_scenarios_hitl_and_failure_recovery(tmp_path: Path, monkeypa
         exec_with_tok = client.post(
             f"/api/v1/incidents/{inc_id}/execute",
             json={"plan_id": "plan_gamma_tier3_region_failover", "approval_token": tok},
-            headers={"X-Parallax-Role": "commander"},
+            headers={"X-Faultline-Role": "commander"},
         )
         assert exec_with_tok.status_code == 200
         assert exec_with_tok.json()["overall_status"] == "completed"
@@ -89,7 +89,7 @@ def test_end_to_end_scenarios_hitl_and_failure_recovery(tmp_path: Path, monkeypa
         r3 = client.post(
             "/api/v1/incidents/trigger",
             json={"scenario_key": "scenario_3_actuator_fault_recovery"},
-            headers={"X-Parallax-Role": "operator"},
+            headers={"X-Faultline-Role": "operator"},
         )
         assert r3.status_code == 200
         d3 = r3.json()
@@ -100,6 +100,6 @@ def test_end_to_end_scenarios_hitl_and_failure_recovery(tmp_path: Path, monkeypa
         assert any(s["status"] == "rolled_back" for s in rec3["steps"])
 
         # Verify cryptographic audit ledger remains 100% valid across all operations
-        audit = client.get("/api/v1/security/audit", headers={"X-Parallax-Role": "viewer"})
+        audit = client.get("/api/v1/security/audit", headers={"X-Faultline-Role": "viewer"})
         assert audit.status_code == 200
         assert audit.json()["verification"]["valid"] is True

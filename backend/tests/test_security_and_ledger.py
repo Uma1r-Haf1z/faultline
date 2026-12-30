@@ -5,10 +5,10 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from parallax.core.knowledge_store import HybridKnowledgeStore
-from parallax.core.security_gate import SecurityGate
-from parallax.db.database import DatabaseManager
-from parallax.db.ledger import AuditLedger
+from faultline.core.knowledge_store import HybridKnowledgeStore
+from faultline.core.security_gate import SecurityGate
+from faultline.db.database import DatabaseManager
+from faultline.db.ledger import AuditLedger
 
 
 def test_prompt_injection_firewall_quarantines_attacks() -> None:

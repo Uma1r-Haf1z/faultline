@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Camera, Crosshair, Flame, Grid, Thermometer } from 'lucide-react';
-import { ParallaxAPI } from '../api/client';
-import type { VisualInspectionReport } from '../types/parallax';
+import { FaultlineAPI } from '../api/client';
+import type { VisualInspectionReport } from '../types/faultline';
 
 interface Props {
   inspections: VisualInspectionReport[];
@@ -80,7 +80,7 @@ export const VisionLabView: React.FC<Props> = ({ inspections, onJumpToNode }) =>
                 onMouseLeave={() => setProbe(null)}
               >
                 <img
-                  src={ParallaxAPI.assetUrl(ir.asset_url)}
+                  src={FaultlineAPI.assetUrl(ir.asset_url)}
                   alt="Rack-04 FLIR Radiometric Thermography"
                   className="w-full h-full object-cover"
                 />
@@ -223,7 +223,7 @@ export const VisionLabView: React.FC<Props> = ({ inspections, onJumpToNode }) =>
             <div className="p-4 space-y-3.5">
               <div className="relative rounded-lg overflow-hidden border border-white/[0.08] bg-black aspect-[4/3]">
                 <img
-                  src={ParallaxAPI.assetUrl(opt.asset_url)}
+                  src={FaultlineAPI.assetUrl(opt.asset_url)}
                   alt="Rack-04 Macro Optical Inspection"
                   className="w-full h-full object-cover"
                 />

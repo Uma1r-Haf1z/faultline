@@ -15,16 +15,16 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
-import { ParallaxAPI } from './api/client';
+import { FaultlineAPI } from './api/client';
 import type {
   BenchmarkResponse,
   ClusterTopology,
   HealthStatus,
   IncidentDetail,
-  ParallaxStreamEvent,
+  FaultlineStreamEvent,
   RoleType,
   WorkspaceTab,
-} from './types/parallax';
+} from './types/faultline';
 import { AnalyticsView } from './views/AnalyticsView';
 import { CouncilView } from './views/CouncilView';
 import { CounterfactualTwinView } from './views/CounterfactualTwinView';
@@ -73,7 +73,7 @@ export function App() {
     }>
   >([]);
   const [selectedNodeId, setSelectedNodeId] = useState<string>('valve_pos_rack04b');
-  const [events, setEvents] = useState<ParallaxStreamEvent[]>([]);
+  const [events, setEvents] = useState<FaultlineStreamEvent[]>([]);
   const [triggerBusy, setTriggerBusy] = useState<string | null>(null);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
@@ -86,9 +86,9 @@ export function App() {
     async (targetIncidentId?: string) => {
       try {
         const [h, topo, list] = await Promise.all([
-          ParallaxAPI.getHealth(role),
-          ParallaxAPI.getTopology(role),
-          ParallaxAPI.listIncidents(role),
+          FaultlineAPI.getHealth(role),
+          FaultlineAPI.getTopology(role),
+          FaultlineAPI.listIncidents(role),
         ]);
         setHealth(h);
         setTopology(topo);
@@ -96,7 +96,7 @@ export function App() {
 
         const idToLoad = targetIncidentId || incident?.incident_id || list[0]?.incident_id;
         if (idToLoad) {
-          const det = await ParallaxAPI.getIncident(idToLoad, role);
+          const det = await FaultlineAPI.getIncident(idToLoad, role);
           setIncident(det);
           setSelectedNodeId(det.root_cause_node);
         }
@@ -117,10 +117,10 @@ export function App() {
 
   // Real-time SSE event stream
   useEffect(() => {
-    const es = new EventSource(`${ParallaxAPI.streamUrl()}?role=${encodeURIComponent(role)}`);
+    const es = new EventSource(`${FaultlineAPI.streamUrl()}?role=${encodeURIComponent(role)}`);
     es.onmessage = (msg) => {
       try {
-        const parsed = JSON.parse(msg.data) as ParallaxStreamEvent;
+        const parsed = JSON.parse(msg.data) as FaultlineStreamEvent;
         setEvents((prev) => [...prev.slice(-39), parsed]);
       } catch {
         // ignore keepalive
@@ -160,12 +160,12 @@ export function App() {
     setErrorBanner(null);
     setCmdOpen(false);
     try {
-      const created = await ParallaxAPI.triggerIncident({ scenario_key: scenarioKey }, role);
+      const created = await FaultlineAPI.triggerIncident({ scenario_key: scenarioKey }, role);
       setIncident(created);
       setSelectedNodeId(created.root_cause_node);
       const [h, list] = await Promise.all([
-        ParallaxAPI.getHealth(role),
-        ParallaxAPI.listIncidents(role),
+        FaultlineAPI.getHealth(role),
+        FaultlineAPI.listIncidents(role),
       ]);
       setHealth(h);
       setIncidentList(list);
@@ -180,7 +180,7 @@ export function App() {
     setBenchmarkRunning(true);
     setErrorBanner(null);
     try {
-      const res = await ParallaxAPI.runBenchmarks(role);
+      const res = await FaultlineAPI.runBenchmarks(role);
       setBenchmarkData(res);
     } catch (err) {
       setErrorBanner(err instanceof Error ? err.message : String(err));
@@ -210,7 +210,7 @@ export function App() {
               </div>
               <div>
                 <div className="text-xs font-semibold tracking-[0.2em] text-[#F4F4F5]">
-                  PARALLAX
+                  Faultline
                 </div>
                 <div className="text-[9.5px] font-mono text-[#63636E]">
                   CAUSAL TWIN · v2.0
@@ -272,7 +272,7 @@ export function App() {
                       type="button"
                       onClick={async () => {
                         try {
-                          const det = await ParallaxAPI.getIncident(it.incident_id, role);
+                          const det = await FaultlineAPI.getIncident(it.incident_id, role);
                           setIncident(det);
                           setSelectedNodeId(det.root_cause_node);
                         } catch (err) {
@@ -442,7 +442,7 @@ export function App() {
           {!incident || !topology ? (
             <div className="h-96 flex items-center justify-center text-sm text-[#A1A1AA] gap-2.5">
               <Activity className="w-4 h-4 animate-spin text-[#E5D5B7]" />
-              Initializing PARALLAX v2.0 Cyber-Physical Digital Twin...
+              Initializing Faultline v2.0 Cyber-Physical Digital Twin...
             </div>
           ) : (
             <>
@@ -501,7 +501,7 @@ export function App() {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="PARALLAX Command Palette"
+          aria-label="Faultline Command Palette"
           className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-start justify-center pt-24 p-4"
           onClick={() => setCmdOpen(false)}
         >

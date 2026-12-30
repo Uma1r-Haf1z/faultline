@@ -618,7 +618,7 @@ wheels = [
 ]
 
 [[package]]
-name = "parallax-backend"
+name = "faultline-backend"
 version = "1.0.0"
 source = { virtual = "." }
 dependencies = [

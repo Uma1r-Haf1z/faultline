@@ -8,12 +8,12 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from parallax.api.app import app
-from parallax.core.knowledge_store import HybridKnowledgeStore
-from parallax.core.scm_engine import InvertibleCyberPhysicalSCM
-from parallax.core.security_gate import SecurityGate
-from parallax.core.topology import generate_calibration_envelope, simulate_cyber_physical_series
-from parallax.db.database import DB, DatabaseManager
+from faultline.api.app import app
+from faultline.core.knowledge_store import HybridKnowledgeStore
+from faultline.core.scm_engine import InvertibleCyberPhysicalSCM
+from faultline.core.security_gate import SecurityGate
+from faultline.core.topology import generate_calibration_envelope, simulate_cyber_physical_series
+from faultline.db.database import DB, DatabaseManager
 
 
 def test_nan_and_inf_fail_closed_in_safety_gate_and_schema() -> None:
@@ -85,7 +85,7 @@ def test_default_least_privilege_rbac_and_custom_ingest_and_nan_rejection(tmp_pa
     DB._initialized_path = None
 
     with TestClient(app) as client:
-        # Omitted X-Parallax-Role defaults to viewer -> mutating POST must be rejected (403)
+        # Omitted X-Faultline-Role defaults to viewer -> mutating POST must be rejected (403)
         unauth_post = client.post("/api/v1/incidents/trigger", json={"scenario_key": "scenario_1_thermal_cascade"})
         assert unauth_post.status_code == 403
 
@@ -100,7 +100,7 @@ def test_default_least_privilege_rbac_and_custom_ingest_and_nan_rejection(tmp_pa
                 "thermal_active": False,
                 "valve_fault_active": False,
             },
-            headers={"X-Parallax-Role": "operator"},
+            headers={"X-Faultline-Role": "operator"},
         )
         assert ingest_resp.status_code == 200
         inc_id = ingest_resp.json()["incident_id"]
@@ -110,6 +110,6 @@ def test_default_least_privilege_rbac_and_custom_ingest_and_nan_rejection(tmp_pa
         bad_node = client.post(
             f"/api/v1/incidents/{inc_id}/counterfactual",
             json={"interventions": {"sla_error_rate": 0.0}},
-            headers={"X-Parallax-Role": "operator"},
+            headers={"X-Faultline-Role": "operator"},
         )
         assert bad_node.status_code == 400

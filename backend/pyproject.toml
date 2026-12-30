@@ -1,7 +1,7 @@
 [project]
-name = "parallax-backend"
+name = "faultline-backend"
 version = "1.0.0"
-description = "PARALLAX — Neuro-Symbolic Multimodal Causal Digital Twin & Counterfactual Resilience Engine"
+description = "Faultline — Neuro-Symbolic Multimodal Causal Digital Twin & Counterfactual Resilience Engine"
 authors = [
     { name = "Faris Ruknuddin" }
 ]

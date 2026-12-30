@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { BookOpen, Bot, Cpu, GitCompare, Search } from 'lucide-react';
-import { ParallaxAPI } from '../api/client';
-import type { IncidentDetail, KnowledgeHit, RoleType } from '../types/parallax';
+import { FaultlineAPI } from '../api/client';
+import type { IncidentDetail, KnowledgeHit, RoleType } from '../types/faultline';
 
 interface Props {
   incident: IncidentDetail;
@@ -30,7 +30,7 @@ export const CouncilView: React.FC<Props> = ({ incident, role, onJumpToNode }) =
     setSearching(true);
     setSearchErr(null);
     try {
-      const hits = await ParallaxAPI.searchKnowledge(ragQuery.trim(), role);
+      const hits = await FaultlineAPI.searchKnowledge(ragQuery.trim(), role);
       setCustomHits(hits);
     } catch (err) {
       setSearchErr(err instanceof Error ? err.message : String(err));

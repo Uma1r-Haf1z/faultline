@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { BarChart2, Flame, Layers, ShieldAlert, Terminal } from 'lucide-react';
-import type { ClusterTopology, IncidentDetail } from '../types/parallax';
+import type { ClusterTopology, IncidentDetail } from '../types/faultline';
 
 interface Props {
   topology: ClusterTopology;

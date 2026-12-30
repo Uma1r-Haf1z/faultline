@@ -8,7 +8,7 @@ import type {
   RemediationReceipt,
   RoleType,
   TrajectoryBand,
-} from '../types/parallax';
+} from '../types/faultline';
 
 const API_BASE = import.meta.env.VITE_API_BASE || '';
 
@@ -21,7 +21,7 @@ async function apiFetch<T>(
     ...options,
     headers: {
       'Content-Type': 'application/json',
-      'X-Parallax-Role': role,
+      'X-Faultline-Role': role,
       ...(options.headers || {}),
     },
   });
@@ -38,7 +38,7 @@ async function apiFetch<T>(
   return res.json() as Promise<T>;
 }
 
-export const ParallaxAPI = {
+export const FaultlineAPI = {
   assetUrl: (url: string) => `${API_BASE}${url}`,
   streamUrl: () => `${API_BASE}/api/v1/events/stream`,
 

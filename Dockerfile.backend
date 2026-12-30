@@ -6,8 +6,8 @@ RUN pip install --no-cache-dir uv
 COPY backend/pyproject.toml backend/uv.lock ./
 RUN uv sync --frozen --no-dev
 
-COPY backend/parallax ./parallax
+COPY backend/faultline ./faultline
 COPY backend/assets ./assets
 
 EXPOSE 8765
-CMD ["uv", "run", "uvicorn", "parallax.api.app:app", "--host", "0.0.0.0", "--port", "8765"]
+CMD ["uv", "run", "uvicorn", "faultline.api.app:app", "--host", "0.0.0.0", "--port", "8765"]

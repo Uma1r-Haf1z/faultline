@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import pytest
 
-from parallax.core.scm_engine import InvertibleCyberPhysicalSCM
-from parallax.core.topology import (
+from faultline.core.scm_engine import InvertibleCyberPhysicalSCM
+from faultline.core.topology import (
     CLUSTER_NODES,
     generate_calibration_envelope,
     get_cluster_topology,
     simulate_cyber_physical_series,
 )
-from parallax.core.vision_engine import VISION_ENGINE
+from faultline.core.vision_engine import VISION_ENGINE
 
 
 def test_topology_is_valid_dag() -> None:

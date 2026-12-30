@@ -1,8 +1,8 @@
-# PARALLAX — System Architecture & Technical Design
+# Faultline — System Architecture & Technical Design
 
 ## 1. High-Level System Architecture
 
-PARALLAX employs a **Modular Event-Driven Neuro-Symbolic Architecture** designed for sub-second deterministic mathematical execution paired with bounded asynchronous multi-agent deliberation. Rather than premature network-heavy microservices that introduce serialization fragility on single-host deployments, PARALLAX separates concerns into strict domain subsystems communicating over typed Pydantic contracts, an asynchronous pub/sub event bus, a WAL-mode SQLite persistence & FTS5 knowledge engine, a standalone **FastMCP protocol server**, and a reactive TypeScript workbench.
+Faultline employs a **Modular Event-Driven Neuro-Symbolic Architecture** designed for sub-second deterministic mathematical execution paired with bounded asynchronous multi-agent deliberation. Rather than premature network-heavy microservices that introduce serialization fragility on single-host deployments, Faultline separates concerns into strict domain subsystems communicating over typed Pydantic contracts, an asynchronous pub/sub event bus, a WAL-mode SQLite persistence & FTS5 knowledge engine, a standalone **FastMCP protocol server**, and a reactive TypeScript workbench.
 
 ```mermaid
 flowchart TB
@@ -38,7 +38,7 @@ flowchart TB
         SSE["Real-Time Async Event Bus\n(SSE Stream + Ring Replay)"]
         MCP["FastMCP Server\n(Tools & Resources)"]
         WH["Signed Webhook Dispatcher\n& HITL Approval Queue"]
-        UI["PARALLAX Precision Ops Console\n(React 19 + TS + Causal SVG + Vision Lab)"]
+        UI["Faultline Precision Ops Console\n(React 19 + TS + Causal SVG + Vision Lab)"]
     end
 
     TS --> SEC_IN
@@ -74,7 +74,7 @@ flowchart TB
 
 ## 2. Multi-Agent Council Specification & Orchestration DAG
 
-Every agent in PARALLAX implements a strict `AgentContract` with typed inputs, typed outputs, explicit tool scopes, timeout budgets, and deterministic fallback logic:
+Every agent in Faultline implements a strict `AgentContract` with typed inputs, typed outputs, explicit tool scopes, timeout budgets, and deterministic fallback logic:
 
 ```mermaid
 sequenceDiagram
@@ -129,7 +129,7 @@ sequenceDiagram
 
 ## 3. Cyber-Physical Reference Topology (14-Node Coupled DAG)
 
-PARALLAX models a realistic **Liquid-Cooled AI Supercomputing & Inference Cluster (`Cluster-Titan-West`)** spanning four causal strata:
+Faultline models a realistic **Liquid-Cooled AI Supercomputing & Inference Cluster (`Cluster-Titan-West`)** spanning four causal strata:
 
 1. **Physical Facility Layer**:
    - `grid_pdu_phase_b` ( Rack PDU Phase-B Voltage Stability, V )
@@ -156,7 +156,7 @@ Every directed edge `(u -> v)` carries a learned structural equation `X_v = f_v(
 
 ## 4. Relational, FTS5, Vector & Audit Database Schema (SQLite 3.45 WAL)
 
-All state persists in `backend/data/parallax.db` with `PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=ON;`:
+All state persists in `backend/data/faultline.db` with `PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=ON;`:
 
 1. `incidents`: `id TEXT PK`, `scenario_key TEXT`, `title TEXT`, `severity TEXT`, `status TEXT`, `created_at TEXT`, `updated_at TEXT`, `summary_json TEXT`, `confidence REAL`, `root_cause_node TEXT`
 2. `telemetry_windows`: `id INTEGER PK`, `incident_id TEXT FK`, `window_type TEXT` (`baseline` | `incident`), `matrix_json TEXT`, `timestamps_json TEXT`

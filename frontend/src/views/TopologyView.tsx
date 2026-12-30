@@ -15,7 +15,7 @@ import type {
   EdgeDiagnosticInfo,
   IncidentDetail,
   NodeAttribution,
-} from '../types/parallax';
+} from '../types/faultline';
 
 interface Props {
   topology: ClusterTopology;
