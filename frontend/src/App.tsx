@@ -7,6 +7,7 @@ import {
   Compass,
   Cpu,
   Eye,
+  FileUp,
   FlaskConical,
   Radio,
   Search,
@@ -16,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { FaultlineAPI } from './api/client';
+import { ImportCsvDialog } from './components/ImportCsvDialog';
 import type {
   BenchmarkResponse,
   ClusterTopology,
@@ -81,6 +83,7 @@ export function App() {
   const [benchmarkRunning, setBenchmarkRunning] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState('');
+  const [importOpen, setImportOpen] = useState(false);
 
   const refreshCore = useCallback(
     async (targetIncidentId?: string) => {
@@ -155,20 +158,20 @@ export function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [cmdOpen]);
 
+  const showNewIncident = async (created: IncidentDetail) => {
+    setIncident(created);
+    setSelectedNodeId(created.root_cause_node);
+    const [h, list] = await Promise.all([FaultlineAPI.getHealth(role), FaultlineAPI.listIncidents(role)]);
+    setHealth(h);
+    setIncidentList(list);
+  };
+
   const handleTriggerScenario = async (scenarioKey: string) => {
     setTriggerBusy(scenarioKey);
     setErrorBanner(null);
     setCmdOpen(false);
     try {
-      const created = await FaultlineAPI.triggerIncident({ scenario_key: scenarioKey }, role);
-      setIncident(created);
-      setSelectedNodeId(created.root_cause_node);
-      const [h, list] = await Promise.all([
-        FaultlineAPI.getHealth(role),
-        FaultlineAPI.listIncidents(role),
-      ]);
-      setHealth(h);
-      setIncidentList(list);
+      await showNewIncident(await FaultlineAPI.triggerIncident({ scenario_key: scenarioKey }, role));
     } catch (err) {
       setErrorBanner(err instanceof Error ? err.message : String(err));
     } finally {
@@ -354,6 +357,11 @@ export function App() {
                 onChange={(e) => void handleTriggerScenario(e.target.value)}
                 className="bg-transparent text-xs text-[#E5D5B7] font-medium focus:outline-none cursor-pointer max-w-[230px] sm:max-w-[300px]"
               >
+                {incident && !SCENARIO_OPTIONS.some((sc) => sc.key === incident.scenario_key) && (
+                  <option value={incident.scenario_key} disabled className="bg-[#121216] text-[#F4F4F5]">
+                    Your data
+                  </option>
+                )}
                 {SCENARIO_OPTIONS.map((sc) => (
                   <option key={sc.key} value={sc.key} className="bg-[#121216] text-[#F4F4F5]">
                     {sc.label}
@@ -361,6 +369,17 @@ export function App() {
                 ))}
               </select>
             </div>
+
+            <button
+              type="button"
+              onClick={() => setImportOpen(true)}
+              disabled={triggerBusy !== null || role === 'viewer'}
+              title={role === 'viewer' ? 'Viewers cannot import data' : 'Analyse your own telemetry'}
+              className="px-2.5 py-1.5 rounded-lg bg-[#111115] hover:bg-[#17171C] border border-white/[0.08] text-[11px] text-[#E5D5B7] inline-flex items-center gap-1.5 transition disabled:opacity-50"
+            >
+              <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Import CSV</span>
+            </button>
 
             {/* Cmd+K Command Palette Button */}
             <button
@@ -495,6 +514,17 @@ export function App() {
           )}
         </main>
       </div>
+
+      {importOpen && (
+        <ImportCsvDialog
+          role={role}
+          nodes={topology?.nodes ?? []}
+          onClose={() => setImportOpen(false)}
+          onImported={(result) =>
+            void showNewIncident(result.incident).catch((err) => setErrorBanner(err instanceof Error ? err.message : String(err)))
+          }
+        />
+      )}
 
       {/* Global Cmd+K Command Palette */}
       {cmdOpen && (

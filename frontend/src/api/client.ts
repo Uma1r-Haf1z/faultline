@@ -38,6 +38,13 @@ async function apiFetch<T>(
   return res.json() as Promise<T>;
 }
 
+export interface CsvImportResult {
+  incident: IncidentDetail;
+  ignored_columns: string[];
+  estimated: string[];
+  beyond_calibration: string[];
+}
+
 export const FaultlineAPI = {
   assetUrl: (url: string) => `${API_BASE}${url}`,
   streamUrl: () => `${API_BASE}/api/v1/events/stream`,
@@ -78,6 +85,18 @@ export const FaultlineAPI = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+
+  importCsv: (payload: { title: string; severity: string; csv_text: string }, role: RoleType) =>
+    apiFetch<CsvImportResult>('/api/v1/incidents/import-csv', role, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  csvTemplate: async (role: RoleType) => {
+    const res = await fetch(`${API_BASE}/api/v1/telemetry/template.csv`, { headers: { 'X-Faultline-Role': role } });
+    if (!res.ok) throw new Error(`Could not download the template (HTTP ${res.status}).`);
+    return res.blob();
+  },
 
   simulateCounterfactual: (
     incidentId: string,
